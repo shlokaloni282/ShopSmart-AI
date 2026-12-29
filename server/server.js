@@ -18,10 +18,29 @@ app.get("/", (req, res) => {
   res.json({ message: "ShopSmart-AI API is running!" });
 });
 
+app.use((req, res) => {
+  res.status(404).json({
+    message: "Route not found.",
+  });
+});
+
+app.use((error, req, res, next) => {
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    return res.status(400).json({
+      message: "Malformed JSON request body.",
+    });
+  }
+
+  console.error("Unexpected server error:", error.message);
+  return res.status(500).json({
+    message: "Internal server error.",
+  });
+});
+
 const startServer = async () => {
   if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
     console.error("Missing MONGO_URI or JWT_SECRET in .env");
-    process.exit(1);
+    throw new Error("Missing required environment configuration.");
   }
 
   try {
@@ -34,8 +53,14 @@ const startServer = async () => {
     });
   } catch (error) {
     console.error("Server startup failed:", error.message);
-    process.exit(1);
+    throw error;
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer().catch(() => {
+    process.exit(1);
+  });
+}
+
+module.exports = app;
