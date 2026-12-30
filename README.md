@@ -6,12 +6,13 @@ ShopSmart-AI aims to make online shopping smarter by combining a modern shopping
 
 ## ✨ Features
 
-- **Product Management:** Store and retrieve product information using MongoDB and REST APIs.
-- **User Authentication:** Registration and login with password hashing and JWT-based authentication.
+- **Product Management:** Store and retrieve product information using MongoDB and REST APIs (with search, category filtering, and price sorting).
+- **User Authentication & Authorization:** Registration and login with password hashing (`bcryptjs`), JWT authentication, and live MongoDB role-based admin authorization (`requireAdmin`) for protected routes such as product creation.
+- **Automated Testing:** Backend authorization tests using Node's built-in test runner (`node --test`).
 - **Natural-Language Product Search (Planned):** Allow users to describe what they need in everyday language, such as _"Find wireless headphones under ₹2,000 with long battery life."_ The system will extract relevant preferences and find matching products from the catalogue.
 - **Responsive Shopping Interface:** A React-based interface for browsing products.
 
-> **Project status:** Under development. Features are being implemented and tested incrementally. See the sections below for planned functionality.
+> **Project status:** Under active development. **Milestone 1 (Authentication & Authorization Foundation)** is implemented. Next up: admin product management (create, edit, and delete products).
 
 ## 🧠 Planned AI Feature
 
@@ -53,11 +54,12 @@ ShopSmart-AI/
 └── server/
     ├── config/             # Database configuration
     ├── controllers/        # Request handlers
-    ├── middleware/         # Authentication middleware
+    ├── middleware/         # Authentication & admin authorization middleware
     ├── models/             # Mongoose models
     ├── routes/             # API routes
-    ├── .env                # Local environment variables
-    └── server.js           # Express server entry point
+    ├── test/               # Automated backend tests (node --test)
+    ├── .env                # Local environment variables (not committed)
+    └── server.js           # Express server entry point (exported for tests)
 ```
 
 ## 🚀 Getting Started
@@ -98,9 +100,19 @@ Use your own credentials. Never commit your `.env` file or expose secrets public
 npm run dev
 ```
 
-If your `package.json` does not define a `dev` script, add one or use the appropriate start command.
+Use `npm start` to run the server without `nodemon`.
 
-### 4. Start the frontend
+### 4. Run backend tests
+
+From the `server` directory:
+
+```bash
+npm test
+```
+
+This runs the automated authorization tests in `server/test/authorization.test.js` using Node's built-in test runner (`node --test`).
+
+### 5. Start the frontend
 
 Open a second terminal:
 
@@ -111,6 +123,17 @@ npm run dev
 ```
 
 Open the local URL printed by Vite in your terminal.
+
+## 📡 Current API Endpoints
+
+| Method | Endpoint | Access | Description |
+| ------ | -------- | ------ | ----------- |
+| `POST` | `/api/auth/register` | Public | Register a new user account (`role` defaults to `"user"`) |
+| `POST` | `/api/auth/login` | Public | Log in and receive a JWT |
+| `GET` | `/api/auth/me` | Authenticated | Get the current logged-in user's profile |
+| `GET` | `/api/products` | Public | List products (supports `search`, `category`, `sort`) |
+| `GET` | `/api/products/:id` | Public | Get details for a single product |
+| `POST` | `/api/products` | Admin only | Create a new product |
 
 ## 🔮 Future Work
 
